@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>n8n Migration - Own Your Automations</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00ff6a",
+                        "background-light": "#f5f8f7",
+                        "background-dark": "#0f2317",
+                        "accent-purple": "#a855f7",
+                        "accent-blue": "#3b82f6",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .glass {
+            background: rgba(15, 35, 23, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 106, 0.1);
+        }
+        .neon-glow-green {
+            box-shadow: 0 0 20px rgba(0, 255, 106, 0.2);
+        }
+        .neon-glow-purple {
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+        }
+        
+        /* Animation Keyframes */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(0, 255, 106, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(0, 255, 106, 0.4);
+            }
+        }
+        
+        /* Animation Classes */
+        .animate-on-scroll {
+            opacity: 0;
+            transition: none;
+        }
+        
+        .animate-on-scroll.animated {
+            animation-duration: 0.8s;
+            animation-fill-mode: both;
+            animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .fade-in-up {
+            animation-name: fadeInUp;
+        }
+        
+        .fade-in-down {
+            animation-name: fadeInDown;
+        }
+        
+        .fade-in-left {
+            animation-name: fadeInLeft;
+        }
+        
+        .fade-in-right {
+            animation-name: fadeInRight;
+        }
+        
+        .scale-in {
+            animation-name: scaleIn;
+        }
+        
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .delay-100 {
+            animation-delay: 0.1s;
+        }
+        
+        .delay-200 {
+            animation-delay: 0.2s;
+        }
+        
+        .delay-300 {
+            animation-delay: 0.3s;
+        }
+        
+        .delay-400 {
+            animation-delay: 0.4s;
+        }
+        
+        .delay-500 {
+            animation-delay: 0.5s;
+        }
+        
+        .delay-600 {
+            animation-delay: 0.6s;
+        }
+        
+        /* Smooth transitions */
+        * {
+            transition-property: transform, opacity, box-shadow, border-color, background-color;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        button, a {
+            transition-duration: 0.3s;
+        }
+        
+        .hover\\:scale-102:hover {
+            transform: scale(1.02);
+        }
+        
+        /* Tab and FAQ Styles */
+        .tab-content {
+            transition: opacity 0.3s ease-in-out;
+        }
+        
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, opacity 0.3s ease-out, margin-top 0.3s ease-out;
+            opacity: 0;
+        }
+        
+        .faq-answer.open {
+            max-height: 2000px;
+            opacity: 1;
+            margin-top: 1rem;
+        }
+        
+        .faq-icon {
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+        
+        /* Mobile Menu Styles */
+        #mobile-menu {
+            transition: all 0.3s ease-in-out;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        #mobile-menu.hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        
+        #mobile-menu-btn {
+            transition: background-color 0.2s ease-in-out, transform 0.2s ease-in-out;
+            z-index: 51;
+        }
+        
+        #mobile-menu-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 selection:bg-primary selection:text-background-dark overflow-x-hidden">
+<!-- Navbar -->
+<header class="fixed top-0 w-full z-50 px-4 sm:px-6 py-4 animate-on-scroll fade-in-down transition-transform duration-300" style="transition: transform 0.3s ease-in-out;">
+<nav class="max-w-7xl mx-auto flex items-center justify-between gap-3 glass rounded-xl px-4 sm:px-6 py-3 border border-primary/10 hover:border-primary/20 transition-all duration-300">
+<div class="flex items-center gap-2 group cursor-pointer">
+<div class="bg-primary p-1.5 rounded-lg group-hover:scale-110 transition-transform duration-300">
+<span class="material-symbols-outlined text-background-dark text-xl font-bold">bolt</span>
+</div>
+<h2 class="text-xl font-bold tracking-tight">n8n Migration</h2>
+</div>
+<div class="hidden lg:flex items-center gap-8">
+<a class="text-sm font-medium hover:text-primary transition-colors" href="#workflow">Workflow</a>
+<a class="text-sm font-medium hover:text-primary transition-colors" href="#services">Services</a>
+<a class="text-sm font-medium hover:text-primary transition-colors" href="#pricing">Pricing</a>
+<a class="text-sm font-medium hover:text-primary transition-colors" href="#faq">FAQ</a>
+</div>
+<div class="flex items-center gap-2 sm:gap-4 shrink-0">
+<a href="#pricing" class="hidden sm:inline-flex items-center justify-center h-10 px-4 text-sm font-bold border border-white/10 rounded-lg hover:text-primary hover:border-primary/40 transition-colors">View Pricing</a>
+<a href="https://wa.me/447456436056" target="_blank">
+    <button class="inline-flex items-center justify-center h-10 sm:h-11 px-4 sm:px-5 bg-primary text-background-dark rounded-lg text-xs sm:text-sm font-bold hover:brightness-110 transition-all neon-glow-green text-center">
+        Book Free Automation Audit
+    </button>
+</a>
+<button id="mobile-menu-btn" class="lg:hidden inline-flex items-center justify-center w-10 h-10 hover:bg-white/10 rounded-lg transition-all cursor-pointer">
+<span class="material-symbols-outlined text-lg">menu</span>
+</button>
+</div>
+</nav>
+<!-- Mobile Menu -->
+<div id="mobile-menu" class="hidden fixed top-20 left-4 right-4 glass rounded-xl border border-primary/10 p-4 z-50 md:hidden">
+<div class="flex flex-col gap-3">
+<a class="text-sm font-medium hover:text-primary hover:bg-white/5 px-4 py-2 rounded-lg transition-all" href="#workflow">Workflow</a>
+<a class="text-sm font-medium hover:text-primary hover:bg-white/5 px-4 py-2 rounded-lg transition-all" href="#services">Services</a>
+<a class="text-sm font-medium hover:text-primary hover:bg-white/5 px-4 py-2 rounded-lg transition-all" href="#pricing">Pricing</a>
+<a class="text-sm font-medium hover:text-primary hover:bg-white/5 px-4 py-2 rounded-lg transition-all" href="#faq">FAQ</a>
+<hr class="border-white/10 my-2">
+<a href="#pricing" class="text-sm font-medium hover:text-primary hover:bg-white/5 px-4 py-2 rounded-lg transition-all w-full text-center">View Pricing</a>
+</div>
+</div>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="relative pt-36 sm:pt-40 pb-16 sm:pb-20 px-4 sm:px-6 overflow-hidden">
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] -z-10 animate-pulse"></div>
+<div class="max-w-4xl mx-auto text-center">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-primary text-xs font-bold mb-8 animate-on-scroll fade-in-down">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</span>
+                    N8N MIGRATION SPECIALIST
+                </div>
+<h1 class="text-4xl sm:text-5xl md:text-7xl font-black tracking-tighter leading-tight mb-6 animate-on-scroll fade-in-up delay-100">
+                    Stop Paying for Every Task. <br/>
+<span class="text-transparent bg-clip-text bg-gradient-to-r from-primary via-accent-blue to-accent-purple">Own Your Automations.</span>
+</h1>
+<p class="text-slate-400 text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed animate-on-scroll fade-in-up delay-200">
+                    Ditch your business automation tax. Zapier and Make.com lock you into expensive workflows that scale costs with growth. Self-host n8n and run unlimited workflows without the punishing monthly bills.
+                </p>
+<div class="max-w-xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 animate-on-scroll fade-in-up delay-300">
+    <a href="https://wa.me/447456436056" target="_blank">
+        <button class="inline-flex items-center justify-center h-10 sm:h-11 px-4 sm:px-5 bg-primary text-background-dark rounded-lg text-xs sm:text-sm font-bold hover:brightness-110 transition-all neon-glow-green text-center">
+            Book Free Automation Audit
+        </button>
+    </a>
+<button class="w-full sm:w-auto bg-white/5 border border-white/10 text-slate-100 px-6 sm:px-8 py-3 sm:py-3 rounded-xl font-bold whitespace-nowrap hover:bg-white/10 hover:border-primary/40 transition-all duration-300 hover:scale-105 text-sm sm:text-base">
+                        View Pricing
+                    </button>
+</div>
+</div>
+</section>
+<!-- Workflow Visualization Section -->
+<section id="workflow" class="py-20 sm:py-24 px-4 sm:px-6 border-y border-primary/5 bg-slate-950/30 relative overflow-hidden">
+<div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(0,255,106,0.03),transparent_50%)]"></div>
+<div class="max-w-6xl mx-auto relative z-10">
+<div class="text-center mb-12 animate-on-scroll fade-in-up">
+<p class="text-primary text-xs font-bold tracking-[0.3em] mb-3">AUTOMATION WORKFLOW</p>
+<h2 class="text-3xl sm:text-4xl font-black mb-3">See It In Action</h2>
+<p class="text-slate-500 text-sm">Watch how your tools connect seamlessly</p>
+</div>
+<!-- Workflow Flow -->
+<div class="flex flex-col items-center justify-center gap-4 sm:gap-6 md:gap-8">
+<!-- Node 1: Slack -->
+<div class="group relative animate-on-scroll fade-in-left delay-100">
+<div class="absolute -inset-2 bg-accent-blue/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+<div class="relative glass rounded-2xl p-4 sm:p-6 border border-white/10 hover:border-accent-blue/40 transition-all duration-300 w-full sm:w-64 text-center hover:scale-105 hover:-translate-y-2">
+<div class="bg-accent-blue/10 border border-accent-blue/20 size-12 sm:size-16 rounded-xl flex items-center justify-center mx-auto mb-3 sm:mb-4">
+<span class="material-symbols-outlined text-accent-blue text-2xl sm:text-3xl">forum</span>
+</div>
+<h3 class="font-bold text-base sm:text-lg mb-2">Slack</h3>
+<p class="text-slate-500 text-xs">Trigger from message</p>
+<div class="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-background-dark px-3 py-1 rounded-full border border-primary/30 text-primary text-[10px] font-bold">
+TRIGGER
+</div>
+</div>
+</div>
+
+<!-- Arrow 1 -->
+<div class="hidden md:flex items-center gap-2 animate-pulse">
+<div class="h-0.5 w-12 bg-gradient-to-r from-accent-blue to-accent-purple"></div>
+<span class="material-symbols-outlined text-primary text-xl">arrow_forward</span>
+<div class="h-0.5 w-12 bg-gradient-to-r from-accent-purple to-primary"></div>
+</div>
+
+<!-- Mobile Arrow -->
+<div class="md:hidden flex flex-col items-center gap-2 animate-pulse">
+<span class="material-symbols-outlined text-primary text-2xl rotate-90">arrow_forward</span>
+</div>
+
+<!-- Node 2: OpenAI -->
+<div class="group relative animate-on-scroll scale-in delay-300">
+<div class="absolute -inset-2 bg-accent-purple/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+<div class="relative glass rounded-2xl p-4 sm:p-6 border border-white/10 hover:border-accent-purple/40 transition-all duration-300 w-full sm:w-64 text-center hover:scale-105 hover:-translate-y-2">
+<div class="bg-accent-purple/10 border border-accent-purple/20 size-12 sm:size-16 rounded-xl flex items-center justify-center mx-auto mb-3 sm:mb-4">
+<span class="material-symbols-outlined text-accent-purple text-2xl sm:text-3xl">psychology</span>
+</div>
+<h3 class="font-bold text-base sm:text-lg mb-2">OpenAI</h3>
+<p class="text-slate-500 text-xs">Process with AI</p>
+<div class="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-background-dark px-3 py-1 rounded-full border border-accent-purple/30 text-accent-purple text-[10px] font-bold">
+PROCESS
+</div>
+</div>
+</div>
+
+<!-- Arrow 2 -->
+<div class="hidden md:flex items-center gap-2 animate-pulse">
+<div class="h-0.5 w-12 bg-gradient-to-r from-accent-purple to-primary"></div>
+<span class="material-symbols-outlined text-primary text-xl">arrow_forward</span>
+<div class="h-0.5 w-12 bg-gradient-to-r from-primary to-primary"></div>
+</div>
+
+<!-- Mobile Arrow -->
+<div class="md:hidden flex flex-col items-center gap-2 animate-pulse">
+<span class="material-symbols-outlined text-primary text-2xl rotate-90">arrow_forward</span>
+</div>
+
+<!-- Node 3: Notion -->
+<div class="group relative animate-on-scroll fade-in-right delay-500">
+<div class="absolute -inset-2 bg-primary/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+<div class="relative glass rounded-2xl p-4 sm:p-6 border border-white/10 hover:border-primary/40 transition-all duration-300 w-full sm:w-64 text-center neon-glow-green hover:scale-105 hover:-translate-y-2">
+<div class="bg-primary/10 border border-primary/20 size-12 sm:size-16 rounded-xl flex items-center justify-center mx-auto mb-3 sm:mb-4">
+<span class="material-symbols-outlined text-primary text-2xl sm:text-3xl">description</span>
+</div>
+<h3 class="font-bold text-base sm:text-lg mb-2">Notion</h3>
+<p class="text-slate-500 text-xs">Save to database</p>
+<div class="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-background-dark px-3 py-1 rounded-full border border-primary/30 text-primary text-[10px] font-bold">
+OUTPUT
+</div>
+</div>
+</div>
+</div>
+
+<!-- Stats Bar -->
+<div class="mt-12 sm:mt-16 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 max-w-2xl mx-auto px-4 sm:px-0 animate-on-scroll fade-in-up delay-600">
+<div class="text-center p-4 glass rounded-xl border border-white/5 hover:scale-105 transition-all duration-300 hover:border-primary/30">
+<p class="text-2xl font-black text-primary">3</p>
+<p class="text-xs text-slate-500 mt-1">Connected Apps</p>
+</div>
+<div class="text-center p-4 glass rounded-xl border border-white/5 hover:scale-105 transition-all duration-300 hover:border-accent-blue/30">
+<p class="text-2xl font-black text-accent-blue">0</p>
+<p class="text-xs text-slate-500 mt-1">Code Required</p>
+</div>
+<div class="text-center p-4 glass rounded-xl border border-white/5 hover:scale-105 transition-all duration-300 hover:border-accent-purple/30">
+<p class="text-2xl font-black text-accent-purple">∞</p>
+<p class="text-xs text-slate-500 mt-1">Runs Per Month</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Solutions Section -->
+<section class="py-24 px-4 sm:px-6 relative overflow-hidden">
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-20 items-center">
+<div class="relative group animate-on-scroll fade-in-left">
+<div class="absolute -inset-4 bg-gradient-to-r from-accent-purple to-accent-blue rounded-full blur-[80px] opacity-20 group-hover:opacity-40 transition-opacity"></div>
+<div class="relative aspect-square rounded-full border border-white/10 flex items-center justify-center overflow-hidden glass">
+<div class="absolute inset-0 bg-gradient-to-tr from-accent-purple/20 via-transparent to-accent-blue/20"></div>
+<h3 class="text-4xl md:text-6xl font-black tracking-tighter text-white z-10">iPaaS Problems</h3>
+<div class="absolute w-full h-full border-2 border-dashed border-white/5 rounded-full animate-[spin_60s_linear_infinite]"></div>
+</div>
+</div>
+<div class="relative animate-on-scroll fade-in-right delay-200">
+<div class="glass p-6 rounded-2xl border border-primary/10 shadow-2xl transform lg:rotate-3 lg:hover:rotate-0 transition-all duration-500">
+<div class="flex items-center gap-3 border-b border-primary/10 pb-4 mb-4">
+<div class="size-3 rounded-full bg-red-500/50"></div>
+<div class="size-3 rounded-full bg-yellow-500/50"></div>
+<div class="size-3 rounded-full bg-green-500/50"></div>
+<div class="text-xs text-slate-500 ml-2">The Problem with Traditional iPaaS</div>
+</div>
+<div class="space-y-4">
+<div class="flex gap-3">
+<div class="size-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-xs">smart_toy</span>
+</div>
+<div class="bg-primary/10 rounded-xl p-3 text-sm max-w-[80%] border border-primary/5">
+                                    Rising Monthly Costs: Automation platforms charge more as usage increases. Growing businesses quickly end up paying hundreds or thousands per month.
+                                </div>
+</div>
+<div class="flex gap-3 justify-end">
+<div class="bg-white/5 rounded-xl p-3 text-sm max-w-[80%] border border-white/5">
+                                    Task Limits and Throttling: Most platforms restrict how many automations can run. Once limits are hit, workflows stop or require expensive upgrades.
+                                </div>
+</div>
+<div class="flex gap-3">
+<div class="size-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-xs">smart_toy</span>
+</div>
+<div class="bg-primary/10 rounded-xl p-3 text-sm max-w-[80%] border border-primary/5">
+                                    Vendor Lock-in: Your workflows become tied to a single platform with limited flexibility and rising long-term costs.
+                                </div>
+</div>
+</div>
+<div class="mt-8 pt-4 border-t border-primary/10 flex gap-2">
+<div class="flex-grow bg-white/5 rounded-lg px-3 py-2 text-xs text-slate-500">Escalating costs and platform limits...</div>
+<div class="bg-primary size-8 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-background-dark text-sm">send</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Features Grid -->
+<section id="services" class="py-24 px-4 sm:px-6 bg-slate-950/50">
+<div class="max-w-7xl mx-auto">
+<div class="text-center mb-16 animate-on-scroll fade-in-up">
+<h2 class="text-4xl md:text-5xl font-black mb-4">Why Self-Hosted n8n Wins</h2>
+<p class="text-slate-400">Built for ownership, scale, and long-term automation freedom.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Feature Cards -->
+<div class="p-6 sm:p-8 glass rounded-2xl border border-primary/5 hover:border-primary/40 hover:bg-primary/5 transition-all duration-300 group animate-on-scroll fade-in-up delay-100 hover:scale-105 hover:-translate-y-2">
+<span class="material-symbols-outlined text-3xl sm:text-4xl text-primary mb-3 sm:mb-4 block">neurology</span>
+<h3 class="text-lg sm:text-xl font-bold mb-2">Unlimited Workflows</h3>
+<p class="text-slate-400 text-xs sm:text-sm">Run as many automations as your server allows without per-task billing.</p>
+</div>
+<div class="glass p-6 sm:p-8 rounded-2xl border border-primary/5 hover:border-primary/40 hover:bg-primary/5 transition-all duration-300 group animate-on-scroll fade-in-up delay-200 hover:scale-105 hover:-translate-y-2">
+<span class="material-symbols-outlined text-3xl sm:text-4xl text-accent-blue mb-3 sm:mb-4 block">speed</span>
+<h3 class="text-lg sm:text-xl font-bold mb-2">No Monthly Automation Bill</h3>
+<p class="text-slate-400 text-xs sm:text-sm">Pay once for setup instead of paying forever for usage.</p>
+</div>
+<div class="glass p-6 sm:p-8 rounded-2xl border border-primary/5 hover:border-primary/40 hover:bg-primary/5 transition-all duration-300 group animate-on-scroll fade-in-up delay-300 hover:scale-105 hover:-translate-y-2">
+<span class="material-symbols-outlined text-3xl sm:text-4xl text-accent-purple mb-3 sm:mb-4 block">security</span>
+<h3 class="text-lg sm:text-xl font-bold mb-2">Full Data Ownership</h3>
+<p class="text-slate-400 text-xs sm:text-sm">Your workflows and data remain fully under your control.</p>
+</div>
+<div class="glass p-6 sm:p-8 rounded-2xl border border-primary/5 hover:border-primary/40 hover:bg-primary/5 transition-all duration-300 group animate-on-scroll fade-in-up delay-400 hover:scale-105 hover:-translate-y-2">
+<span class="material-symbols-outlined text-3xl sm:text-4xl text-primary mb-3 sm:mb-4 block">public</span>
+<h3 class="text-lg sm:text-xl font-bold mb-2">Scales With Your Infrastructure</h3>
+<p class="text-slate-400 text-xs sm:text-sm">Add resources when needed without platform limitations.</p>
+</div>
+<div class="glass p-6 sm:p-8 rounded-2xl border border-primary/5 hover:border-primary/40 hover:bg-primary/5 transition-all duration-300 group animate-on-scroll fade-in-up delay-500 hover:scale-105 hover:-translate-y-2">
+<span class="material-symbols-outlined text-3xl sm:text-4xl text-accent-blue mb-3 sm:mb-4 block">sync_alt</span>
+<h3 class="text-lg sm:text-xl font-bold mb-2">Zapier to n8n</h3>
+<p class="text-slate-400 text-xs sm:text-sm">Convert existing Zapier automations into self-hosted workflows.</p>
+</div>
+<div class="glass p-6 sm:p-8 rounded-2xl border border-primary/5 hover:border-primary/40 hover:bg-primary/5 transition-all duration-300 group animate-on-scroll fade-in-up delay-600 hover:scale-105 hover:-translate-y-2">
+<span class="material-symbols-outlined text-3xl sm:text-4xl text-accent-purple mb-3 sm:mb-4 block">model_training</span>
+<h3 class="text-lg sm:text-xl font-bold mb-2">Make to n8n</h3>
+<p class="text-slate-400 text-xs sm:text-sm">Rebuild Make.com scenarios into scalable n8n workflows.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Platform Mockup Section -->
+<section class="py-24 px-4 sm:px-6">
+<div class="max-w-7xl mx-auto">
+<div class="text-center mb-16 animate-on-scroll fade-in-up">
+<h2 class="text-4xl md:text-5xl font-black mb-4">Stop Bleeding Money</h2>
+<p class="text-slate-400">Compare recurring iPaaS costs with self-hosted n8n ownership.</p>
+</div>
+<div class="glass rounded-3xl border border-white/10 p-4 sm:p-6 md:p-8 flex flex-col md:flex-row gap-6 sm:gap-8 shadow-2xl relative">
+<div class="absolute -top-10 -right-10 w-40 h-40 bg-accent-blue/20 rounded-full blur-3xl"></div>
+<!-- Sidebar Mockup -->
+<div class="w-full md:w-64 space-y-2 order-2 md:order-1">
+<div class="p-3 bg-primary/20 border border-primary/20 rounded-xl text-primary text-sm font-bold flex items-center gap-3 cursor-pointer tab-button active" data-tab="setup">
+<span class="material-symbols-outlined">dashboard</span> Secure Server Setup
+</div>
+<div class="p-3 text-slate-400 text-sm font-medium flex items-center gap-3 hover:bg-white/5 rounded-xl cursor-pointer tab-button transition-all" data-tab="debugging">
+<span class="material-symbols-outlined">robot_2</span> Workflow Debugging
+</div>
+<div class="p-3 text-slate-400 text-sm font-medium flex items-center gap-3 hover:bg-white/5 rounded-xl cursor-pointer tab-button transition-all" data-tab="integrations">
+<span class="material-symbols-outlined">database</span> All Integrations
+</div>
+<div class="p-3 text-slate-400 text-sm font-medium flex items-center gap-3 hover:bg-white/5 rounded-xl cursor-pointer tab-button transition-all" data-tab="ownership">
+<span class="material-symbols-outlined">analytics</span> Data Ownership: 100% Yours
+</div>
+</div>
+<!-- Content Mockup -->
+<div class="flex-grow space-y-4 sm:space-y-6 order-1 md:order-2">
+<!-- Setup Tab Content -->
+<div class="tab-content" data-content="setup">
+<h3 class="text-xl sm:text-2xl font-bold mb-4 text-primary">Enterprise-Grade Infrastructure Setup</h3>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-6">
+<div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+<p class="text-xs text-slate-500 mb-1">DigitalOcean Droplet</p>
+<p class="text-2xl font-bold text-primary">$12/mo</p>
+</div>
+<div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+<p class="text-xs text-slate-500 mb-1">SSL Certificate</p>
+<p class="text-2xl font-bold text-primary">Free</p>
+</div>
+<div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+<p class="text-xs text-slate-500 mb-1">PostgreSQL DB</p>
+<p class="text-2xl font-bold text-primary">Included</p>
+</div>
+</div>
+<div class="bg-white/5 rounded-2xl p-6 border border-white/5">
+<ul class="space-y-3 text-sm text-slate-300">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-0.5">check_circle</span>
+<span><strong>Hardened Linux Server:</strong> Ubuntu 22.04 LTS with security patches, firewall rules, and fail2ban protection</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-0.5">check_circle</span>
+<span><strong>Docker Containerization:</strong> Isolated n8n instance with automatic restarts and resource limits</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-0.5">check_circle</span>
+<span><strong>Automated Backups:</strong> Daily snapshots with 30-day retention and one-click restore</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-0.5">check_circle</span>
+<span><strong>SSL/TLS Encryption:</strong> Let's Encrypt certificates with auto-renewal for secure HTTPS access</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-0.5">check_circle</span>
+<span><strong>Monitoring & Alerts:</strong> Uptime monitoring with email notifications for incidents</span>
+</li>
+</ul>
+</div>
+</div>
+
+<!-- Debugging Tab Content -->
+<div class="tab-content hidden" data-content="debugging">
+<h3 class="text-xl sm:text-2xl font-bold mb-4 text-accent-blue">Workflow Debugging & Optimization</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
+<div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+<p class="text-xs text-slate-500 mb-1">Avg Response Time</p>
+<p class="text-2xl font-bold text-accent-blue">< 500ms</p>
+</div>
+<div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+<p class="text-xs text-slate-500 mb-1">Error Rate</p>
+<p class="text-2xl font-bold text-accent-blue">< 0.1%</p>
+</div>
+</div>
+<div class="bg-white/5 rounded-2xl p-6 border border-white/5">
+<ul class="space-y-3 text-sm text-slate-300">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-accent-blue text-sm mt-0.5">bug_report</span>
+<span><strong>Error Handling:</strong> Implement retry logic, fallback paths, and graceful failure handling for reliable workflows</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-accent-blue text-sm mt-0.5">speed</span>
+<span><strong>Performance Tuning:</strong> Optimize workflow execution with parallel processing and efficient node configuration</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-accent-blue text-sm mt-0.5">visibility</span>
+<span><strong>Detailed Logging:</strong> Comprehensive execution logs with timestamps, payloads, and error traces for easy debugging</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-accent-blue text-sm mt-0.5">webhook</span>
+<span><strong>Webhook Testing:</strong> Test endpoints with different payloads and validate API responses before going live</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-accent-blue text-sm mt-0.5">notifications</span>
+<span><strong>Alert Configuration:</strong> Set up Slack/email notifications for workflow failures and critical events</span>
+</li>
+</ul>
+</div>
+</div>
+
+<!-- Integrations Tab Content -->
+<div class="tab-content hidden" data-content="integrations">
+<h3 class="text-xl sm:text-2xl font-bold mb-4 text-accent-purple">400+ Pre-Built Integrations</h3>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4 sm:mb-6">
+<div class="bg-white/5 rounded-xl p-3 border border-white/5 text-center">
+<p class="text-lg font-bold text-accent-purple">150+</p>
+<p class="text-xs text-slate-500">SaaS Apps</p>
+</div>
+<div class="bg-white/5 rounded-xl p-3 border border-white/5 text-center">
+<p class="text-lg font-bold text-accent-purple">100+</p>
+<p class="text-xs text-slate-500">APIs</p>
+</div>
+<div class="bg-white/5 rounded-xl p-3 border border-white/5 text-center">
+<p class="text-lg font-bold text-accent-purple">50+</p>
+<p class="text-xs text-slate-500">Databases</p>
+</div>
+<div class="bg-white/5 rounded-xl p-3 border border-white/5 text-center">
+<p class="text-lg font-bold text-accent-purple">∞</p>
+<p class="text-xs text-slate-500">Custom</p>
+</div>
+</div>
+<div class="bg-white/5 rounded-2xl p-6 border border-white/5">
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+<span>Slack, Teams, Discord</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+<span>OpenAI, Anthropic, Cohere</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+<span>Gmail, Outlook, SendGrid</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+<span>Airtable, Notion, Coda</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+<span>Salesforce, HubSpot, Pipedrive</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+<span>Stripe, PayPal, Shopify</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+<span>Google Sheets, Drive, Calendar</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+<span>PostgreSQL, MySQL, MongoDB</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+<span>GitHub, GitLab, Bitbucket</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+<span>Twilio, Mailgun, Postmark</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+<span>AWS, Azure, Google Cloud</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+<span>+ Custom HTTP/REST APIs</span>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Ownership Tab Content -->
+<div class="tab-content hidden" data-content="ownership">
+<h3 class="text-xl sm:text-2xl font-bold mb-4 text-primary">Complete Data Sovereignty</h3>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-6">
+<div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+<p class="text-xs text-slate-500 mb-1">Zapier</p>
+<p class="text-2xl font-bold">$79+ / mo</p>
+<p class="text-xs text-red-400 mt-2">❌ Data on their servers</p>
+</div>
+<div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+<p class="text-xs text-slate-500 mb-1">Make</p>
+<p class="text-2xl font-bold">$39+ / mo</p>
+<p class="text-xs text-red-400 mt-2">❌ Vendor lock-in</p>
+</div>
+<div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+<p class="text-xs text-slate-500 mb-1">Self-Hosted n8n</p>
+<p class="text-2xl font-bold text-primary">$5-$15 / mo</p>
+<p class="text-xs text-primary mt-2">✓ 100% Your data</p>
+</div>
+</div>
+<div class="bg-white/5 rounded-2xl p-6 border border-white/5">
+<ul class="space-y-3 text-sm text-slate-300">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-0.5">shield</span>
+<span><strong>Your Infrastructure:</strong> All workflow data stays on your servers. No third-party access, no data sharing</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-0.5">lock</span>
+<span><strong>GDPR & Compliance:</strong> Full control over data residency, encryption, and regulatory compliance requirements</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-0.5">key</span>
+<span><strong>Credential Security:</strong> API keys and secrets stored encrypted in your database, never exposed to external platforms</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-0.5">download</span>
+<span><strong>Export Anytime:</strong> Full workflow export in JSON format. Move to another server or migrate platforms without restrictions</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-0.5">policy</span>
+<span><strong>No Vendor Terms:</strong> Not subject to sudden pricing changes, feature removals, or platform deprecations</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- How It Works -->
+<section class="py-24 px-4 sm:px-6 bg-slate-950/30">
+<div class="max-w-7xl mx-auto">
+<div class="text-center mb-16 animate-on-scroll fade-in-up">
+<h2 class="text-4xl font-black mb-4">Migration Process</h2>
+</div>
+<div class="grid md:grid-cols-3 gap-8">
+<div class="relative p-8 glass rounded-2xl border border-white/5 text-center group hover:scale-105 transition-all duration-300 animate-on-scroll fade-in-up delay-100 hover:border-primary/30">
+<div class="size-12 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-primary group-hover:text-background-dark transition-all">
+<span class="text-xl font-black">1</span>
+</div>
+<h3 class="text-xl font-bold mb-3">Step 1: Audit</h3>
+<p class="text-slate-400 text-sm">Review current automation tools. Step 2: Plan - Map workflows to n8n nodes.</p>
+</div>
+<div class="relative p-8 glass rounded-2xl border border-white/5 text-center group hover:scale-105 transition-all duration-300 animate-on-scroll fade-in-up delay-300 hover:border-accent-blue/30">
+<div class="size-12 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-accent-blue group-hover:text-white transition-all">
+<span class="text-xl font-black">2</span>
+</div>
+<h3 class="text-xl font-bold mb-3">Step 3: Setup</h3>
+<p class="text-slate-400 text-sm">Configure secure infrastructure. Step 4: Migration - Rebuild automations.</p>
+</div>
+<div class="relative p-8 glass rounded-2xl border border-white/5 text-center group hover:scale-105 transition-all duration-300 animate-on-scroll fade-in-up delay-500 hover:border-accent-purple/30">
+<div class="size-12 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-accent-purple group-hover:text-white transition-all">
+<span class="text-xl font-black">3</span>
+</div>
+<h3 class="text-xl font-bold mb-3">Step 5: Handover</h3>
+<p class="text-slate-400 text-sm">Training and documentation so your team can run and scale confidently.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Testimonial -->
+<section class="py-24 px-4 sm:px-6">
+<div class="max-w-4xl mx-auto">
+<div class="glass p-12 rounded-3xl border border-primary/20 text-center relative overflow-hidden">
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-accent-blue to-accent-purple"></div>
+<span class="material-symbols-outlined text-6xl text-primary/20 mb-6">format_quote</span>
+<p class="text-2xl md:text-3xl font-medium leading-relaxed mb-8">
+                        "Migration Services: Zapier to n8n, Make to n8n, Secure Server Setup, Workflow Debugging, and All Integrations. Connect OpenAI, Airtable, Google tools, CRMs, and custom APIs."
+                    </p>
+<div class="flex flex-col items-center">
+<img class="size-16 rounded-full border-2 border-primary mb-4" data-alt="User avatar professional portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2QHVrgYj8RTxPlIWb5WSMBoLDlK80ccmRGPgBReuv7jcc2zyKhIYdcPsM8zhQq_-vhDLqsTsSfLcCyRkY5st1f0ka5E9vO_iGqjBp861KekWPurWDDKa0dfe5FbhcMPnB4_Xr_FPCHyjSRhRVwGrfXkSeSzUhtU68H8iLeAA0YIOtsFZ5T5lLVaAOrdUGxOccOdOo8ttKKOStsO4M-tvpVq5jJspgHMcNu0zpUTa47UfhyK_hHTQZi2kBDNIINRv1E0coRY9-SKU"/>
+<h4 class="font-bold">Built for smooth migration</h4>
+<p class="text-slate-500 text-sm uppercase tracking-widest">No lock-in. Full control.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Pricing Section -->
+<section id="pricing" class="py-24 px-4 sm:px-6 bg-slate-950/50">
+<div class="max-w-7xl mx-auto">
+<div class="text-center mb-16 animate-on-scroll fade-in-up">
+<h2 class="text-4xl font-black mb-4">Transparent Pricing</h2>
+</div>
+<div class="grid md:grid-cols-3 gap-8">
+<!-- Free -->
+<div class="p-8 glass rounded-2xl border border-white/5 flex flex-col hover:scale-105 transition-all duration-300 animate-on-scroll fade-in-up delay-100 hover:border-primary/20">
+<h3 class="text-xl font-bold mb-2">Starter</h3>
+<div class="flex items-baseline gap-1 mb-6">
+<span class="text-4xl font-black">$999</span>
+<span class="text-slate-500">one-time</span>
+</div>
+<ul class="space-y-4 mb-8 flex-grow">
+<li class="flex items-center gap-3 text-sm text-slate-300">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span> For small automation stacks
+                            </li>
+<li class="flex items-center gap-3 text-sm text-slate-300">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span> Migration audit included
+                            </li>
+<li class="flex items-center gap-3 text-sm text-slate-500">
+<span class="material-symbols-outlined text-sm">cancel</span> Enterprise orchestration
+                            </li>
+</ul>
+<button class="w-full py-3 rounded-xl border border-white/10 hover:bg-white/5 transition-colors font-bold">Choose Starter</button>
+</div>
+<!-- Pro -->
+<div class="p-8 glass rounded-2xl border-2 border-primary relative flex flex-col shadow-[0_0_40px_rgba(0,255,106,0.1)] hover:scale-105 transition-all duration-300 animate-on-scroll scale-in delay-200 hover:shadow-[0_0_60px_rgba(0,255,106,0.2)]">
+<div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-background-dark text-[10px] font-black px-4 py-1 rounded-full uppercase tracking-widest">Most Popular</div>
+<h3 class="text-xl font-bold mb-2">Professional</h3>
+<div class="flex items-baseline gap-1 mb-6">
+<span class="text-4xl font-black">$2,499</span>
+<span class="text-slate-500">one-time</span>
+</div>
+<ul class="space-y-4 mb-8 flex-grow">
+<li class="flex items-center gap-3 text-sm text-slate-300">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span> Full migration and optimization
+                            </li>
+<li class="flex items-center gap-3 text-sm text-slate-300">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span> Secure deployment and hardening
+                            </li>
+<li class="flex items-center gap-3 text-sm text-slate-300">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span> Priority support
+                            </li>
+<li class="flex items-center gap-3 text-sm text-slate-300">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span> Team handover
+                            </li>
+</ul>
+<a href="https://wa.me/447456436056?text=Hi%20I%20am%20interested%20in%20the%20Professional%20plan" 
+   target="_blank"
+   class="w-full inline-block text-center py-3 rounded-xl bg-primary text-background-dark hover:brightness-110 transition-all font-bold">
+   Choose Professional
+</a>
+</div>
+<!-- Enterprise -->
+<div class="p-8 glass rounded-2xl border border-white/5 flex flex-col hover:scale-105 transition-all duration-300 animate-on-scroll fade-in-up delay-300 hover:border-accent-purple/20">
+<h3 class="text-xl font-bold mb-2">Advanced</h3>
+<div class="flex items-baseline gap-1 mb-6">
+<span class="text-4xl font-black">Custom pricing</span>
+</div>
+<ul class="space-y-4 mb-8 flex-grow">
+<li class="flex items-center gap-3 text-sm text-slate-300">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span> Enterprise-level automation systems
+                            </li>
+<li class="flex items-center gap-3 text-sm text-slate-300">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span> Complex workflows and governance
+                            </li>
+<li class="flex items-center gap-3 text-sm text-slate-300">
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span> Dedicated architecture support
+                            </li>
+</ul>
+<button class="w-full py-3 rounded-xl border border-white/10 hover:bg-white/5 transition-colors font-bold">Request Custom Plan</button>
+</div>
+</div>
+</div>
+</section>
+<!-- FAQ Section -->
+<section id="faq" class="py-24 px-4 sm:px-6">
+<div class="max-w-3xl mx-auto">
+<h2 class="text-3xl md:text-4xl font-black text-center mb-16 animate-on-scroll fade-in-up">FAQ</h2>
+<div class="space-y-3 sm:space-y-4">
+<div class="faq-item glass rounded-xl border border-white/5 p-4 sm:p-6 cursor-pointer group hover:border-primary/30 transition-all duration-300 animate-on-scroll fade-in-up delay-100">
+<div class="flex justify-between items-center faq-question">
+<h4 class="font-bold">Is self-hosted n8n secure?</h4>
+<span class="material-symbols-outlined group-hover:text-primary transition-colors faq-icon">remove</span>
+</div>
+<div class="faq-answer mt-4 text-slate-400 text-sm leading-relaxed">
+<p class="mb-3">Absolutely. Self-hosted n8n gives you complete control over security. Unlike cloud platforms where your data passes through third-party servers, your workflows and credentials stay entirely on your infrastructure.</p>
+<p class="mb-3">We implement enterprise-grade security measures including:</p>
+<ul class="list-disc list-inside space-y-2 ml-2">
+<li>Hardened Linux servers with automated security patches</li>
+<li>Firewall configuration with fail2ban protection against brute-force attacks</li>
+<li>SSL/TLS encryption for all data in transit</li>
+<li>Encrypted database storage for credentials and sensitive data</li>
+<li>Regular automated backups with encrypted storage</li>
+<li>SSH key-only access (password authentication disabled)</li>
+</ul>
+<p class="mt-3">You also get audit logs and can implement your own security policies, making it ideal for regulated industries like healthcare and finance.</p>
+</div>
+</div>
+<div class="faq-item glass rounded-xl border border-white/5 p-6 cursor-pointer group hover:border-primary/30 transition-all duration-300 animate-on-scroll fade-in-up delay-200">
+<div class="flex justify-between items-center faq-question">
+<h4 class="font-bold">Do I need to be a server expert?</h4>
+<span class="material-symbols-outlined group-hover:text-primary transition-colors faq-icon">remove</span>
+</div>
+<div class="faq-answer mt-4 text-slate-400 text-sm leading-relaxed">
+<p class="mb-3">Not at all. That's exactly why our migration service exists. We handle 100% of the technical infrastructure so you can focus on your business automations.</p>
+<p class="mb-3"><strong class="text-primary">What we handle for you:</strong></p>
+<ul class="list-disc list-inside space-y-2 ml-2">
+<li>Server provisioning and initial configuration</li>
+<li>n8n installation and Docker containerization</li>
+<li>SSL certificate setup and automatic renewal</li>
+<li>Database configuration and optimization</li>
+<li>Automated backup systems</li>
+<li>Security hardening and firewall rules</li>
+<li>Monitoring and uptime alerts</li>
+</ul>
+<p class="mt-3"><strong class="text-primary">What you get:</strong></p>
+<p class="mt-2">A user-friendly n8n dashboard where you build workflows with a visual interface (drag-and-drop, no code required). We provide full documentation, training sessions, and ongoing support. You'll access n8n through your browser just like Zapier or Make—but with unlimited executions and no monthly fees.</p>
+</div>
+</div>
+<div class="faq-item glass rounded-xl border border-white/5 p-6 cursor-pointer group hover:border-primary/30 transition-all duration-300 animate-on-scroll fade-in-up delay-300">
+<div class="flex justify-between items-center faq-question">
+<h4 class="font-bold">Will my automations break during migration?</h4>
+<span class="material-symbols-outlined group-hover:text-primary transition-colors faq-icon">remove</span>
+</div>
+<div class="faq-answer mt-4 text-slate-400 text-sm leading-relaxed">
+<p class="mb-3">No. We follow a zero-downtime migration strategy. Your existing Zapier or Make workflows continue running while we rebuild them in n8n on your new infrastructure.</p>
+<p class="mb-3"><strong class="text-primary">Our migration process:</strong></p>
+<ol class="list-decimal list-inside space-y-2 ml-2">
+<li><strong>Audit Phase:</strong> We document all your current workflows, triggers, and integrations</li>
+<li><strong>Parallel Build:</strong> We recreate each workflow in n8n and test thoroughly with sample data</li>
+<li><strong>Validation:</strong> You review and approve each workflow before we go live</li>
+<li><strong>Gradual Cutover:</strong> We switch workflows one at a time, monitoring for issues</li>
+<li><strong>Dual Running:</strong> Both systems run in parallel during the transition period (typically 1-2 weeks)</li>
+<li><strong>Final Verification:</strong> Once everything is stable in n8n, we deactivate the old platform</li>
+</ol>
+<p class="mt-3">We also provide 30 days of post-migration support to address any issues. If something doesn't work as expected, we fix it immediately—no questions asked.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Final CTA -->
+<section class="py-24 px-4 sm:px-6">
+<div class="max-w-7xl mx-auto">
+<div class="rounded-2xl sm:rounded-[2.5rem] p-8 sm:p-12 md:p-20 text-center relative overflow-hidden bg-gradient-to-br from-primary via-emerald-600 to-accent-blue shadow-[0_20px_60px_-15px_rgba(0,255,106,0.3)] animate-on-scroll scale-in">
+<div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+<h2 class="text-3xl sm:text-4xl md:text-6xl font-black text-background-dark mb-4 sm:mb-6 relative z-10">Ready to break free from <br/> automation limits?</h2>
+<p class="text-background-dark/80 text-base sm:text-lg mb-8 sm:mb-10 max-w-xl mx-auto relative z-10">Self-host n8n, eliminate recurring automation taxes, and own your workflows end to end.</p>
+<div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center relative z-10">
+    <a href="https://wa.me/447456436056" target="_blank">
+        <button class="inline-flex items-center justify-center h-10 sm:h-11 px-4 sm:px-5 bg-primary text-background-dark rounded-lg text-xs sm:text-sm font-bold hover:brightness-110 transition-all neon-glow-green text-center">
+            Book Free Automation Audit
+        </button>
+    </a>
+<button class="bg-white/20 backdrop-blur-md text-background-dark border border-white/30 px-8 sm:px-10 py-3 sm:py-4 rounded-xl font-bold hover:bg-white/30 transition-all text-sm sm:text-base">View Pricing</button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-slate-950 pt-20 pb-10 px-4 sm:px-6 border-t border-white/5">
+<div class="max-w-7xl mx-auto">
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 lg:gap-12 mb-20">
+<div class="col-span-1 sm:col-span-2 lg:col-span-1">
+<div class="flex items-center gap-2 mb-6">
+<div class="bg-primary p-1 rounded">
+<span class="material-symbols-outlined text-background-dark text-lg font-bold">bolt</span>
+</div>
+<h2 class="text-lg font-bold tracking-tight">n8n Migration</h2>
+</div>
+<p class="text-slate-500 text-sm leading-relaxed">Self-hosted workflow migrations designed to remove task limits, recurring fees, and vendor lock-in.</p>
+</div>
+<div>
+<h4 class="font-bold mb-6">Workflow</h4>
+<ul class="space-y-4 text-sm text-slate-500">
+<li><a class="hover:text-primary transition-colors" href="#">Slack -> OpenAI -> Notion</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Audit</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Plan</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Migration</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold mb-6">Migration Services</h4>
+<ul class="space-y-4 text-sm text-slate-500">
+<li><a class="hover:text-primary transition-colors" href="#">Zapier to n8n</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Make to n8n</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Secure Server Setup</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Workflow Debugging</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold mb-6">Pricing</h4>
+<ul class="space-y-4 text-sm text-slate-500">
+<li><a class="hover:text-primary transition-colors" href="#">Starter - $999 one-time</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Professional - $2,499 one-time</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Advanced - Custom pricing</a></li>
+<li><a class="hover:text-primary transition-colors" href="https://wa.me/447456436056">Book Free Automation Audit</a></li>
+</ul>
+</div>
+</div>
+<div class="flex flex-col md:flex-row justify-between items-center pt-10 border-t border-white/5 gap-4">
+<p class="text-slate-600 text-xs">© 2026 n8n Migration. All rights reserved.</p>
+<div class="flex gap-6 text-slate-600">
+<a class="hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined text-xl">brand_awareness</span></a>
+<a class="hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined text-xl">alternate_email</span></a>
+<a class="hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined text-xl">share</span></a>
+</div>
+</div>
+</div>
+</footer>
+
+<script>
+// Add smooth scroll behavior
+document.documentElement.style.scrollBehavior = 'smooth';
+
+// Scroll Animation Observer
+const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('animated');
+            // Unobserve after animation to prevent re-triggering
+            observer.unobserve(entry.target);
+        }
+    });
+}, observerOptions);
+
+// Observe all elements with animate-on-scroll class
+document.addEventListener('DOMContentLoaded', () => {
+    const animatedElements = document.querySelectorAll('.animate-on-scroll');
+    animatedElements.forEach(el => observer.observe(el));
+    
+    // Add smooth parallax effect to hero background
+    const heroSection = document.querySelector('section');
+    if (heroSection) {
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const heroGlow = heroSection.querySelector('.absolute.blur-\\[120px\\]');
+            if (heroGlow) {
+                heroGlow.style.transform = `translate(-50%, -50%) translateY(${scrolled * 0.3}px)`;
+            }
+        });
+    }
+    
+    // Add interactive hover effect to buttons
+    const buttons = document.querySelectorAll('button');
+    buttons.forEach(button => {
+        button.addEventListener('mouseenter', function(e) {
+            const x = e.clientX - this.offsetLeft;
+            const y = e.clientY - this.offsetTop;
+            const ripple = document.createElement('span');
+            ripple.style.cssText = `position: absolute; width: 0; height: 0; border-radius: 50%; background: rgba(255,255,255,0.3); transform: translate(-50%, -50%); pointer-events: none;`;
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            this.style.position = 'relative';
+            this.style.overflow = 'hidden';
+            this.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+    });
+    
+    // Add stagger animation to grid items
+    const grids = document.querySelectorAll('.grid');
+    grids.forEach(grid => {
+        const items = grid.querySelectorAll('.glass');
+        items.forEach((item, index) => {
+            if (item.classList.contains('animate-on-scroll')) {
+                item.style.animationDelay = `${index * 0.1}s`;
+            }
+        });
+    });
+    
+    // Navbar scroll effect
+    const header = document.querySelector('header');
+    let lastScroll = 0;
+    
+    window.addEventListener('scroll', () => {
+        const currentScroll = window.pageYOffset;
+        
+        if (currentScroll > 100) {
+            header.style.transform = currentScroll > lastScroll ? 'translateY(-100%)' : 'translateY(0)';
+        } else {
+            header.style.transform = 'translateY(0)';
+        }
+        
+        lastScroll = currentScroll;
+    });
+    
+    // Add magnetic effect to CTA buttons
+    const ctaButtons = document.querySelectorAll('.bg-primary, .bg-background-dark');
+    ctaButtons.forEach(button => {
+        button.addEventListener('mousemove', function(e) {
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            
+            this.style.transform = `translate(${x * 0.1}px, ${y * 0.1}px) scale(1.05)`;
+        });
+        
+        button.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+        });
+    });
+    
+    // Smooth anchor link scrolling
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+    
+    // Tab switching functionality for Stop Bleeding Money section
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const targetTab = button.getAttribute('data-tab');
+            
+            // Remove active class from all buttons
+            tabButtons.forEach(btn => {
+                btn.classList.remove('active', 'bg-primary/20', 'border-primary/20', 'text-primary', 'font-bold');
+                btn.classList.add('text-slate-400', 'font-medium');
+            });
+            
+            // Add active class to clicked button
+            button.classList.add('active', 'bg-primary/20', 'border-primary/20', 'text-primary', 'font-bold');
+            button.classList.remove('text-slate-400', 'font-medium');
+            
+            // Hide all tab contents
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Show target tab content with fade-in animation
+            const targetContent = document.querySelector(`.tab-content[data-content="${targetTab}"]`);
+            if (targetContent) {
+                targetContent.classList.remove('hidden');
+                targetContent.style.opacity = '0';
+                setTimeout(() => {
+                    targetContent.style.transition = 'opacity 0.3s ease-in-out';
+                    targetContent.style.opacity = '1';
+                }, 10);
+            }
+        });
+    });
+    
+    // FAQ toggle functionality
+    const faqItems = document.querySelectorAll('.faq-item');
+    
+    // Set all FAQ answers to closed initially and change icons to 'add'
+    faqItems.forEach(item => {
+        const answer = item.querySelector('.faq-answer');
+        const icon = item.querySelector('.faq-icon');
+        icon.textContent = 'add';
+        answer.classList.remove('open');
+    });
+    
+    faqItems.forEach(item => {
+        const question = item.querySelector('.faq-question');
+        const answer = item.querySelector('.faq-answer');
+        const icon = item.querySelector('.faq-icon');
+        
+        question.addEventListener('click', () => {
+            const isOpen = answer.classList.contains('open');
+            
+            if (isOpen) {
+                // Close the answer
+                answer.classList.remove('open');
+                icon.textContent = 'add';
+            } else {
+                // Open the answer
+                answer.classList.add('open');
+                icon.textContent = 'remove';
+            }
+        });
+    });
+    
+    // Mobile hamburger menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    
+    if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Close mobile menu when clicking on a navigation link
+        const mobileMenuLinks = mobileMenu.querySelectorAll('a');
+        mobileMenuLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!mobileMenuBtn.contains(e.target) && !mobileMenu.contains(e.target)) {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+    }
+});
+</script>
+</body></html>
